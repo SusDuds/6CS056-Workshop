@@ -9,7 +9,7 @@
     <section class="panel form-panel">
         <form action="{{ route('students.store') }}" method="POST" class="form-body">
             @csrf
-            @include('student._form')
+            @include('students._form')
             <div class="form-actions">
                 <button type="submit" class="button button-primary">Save student</button>
                 <a href="{{ route('students.index') }}" class="button">Cancel</a>

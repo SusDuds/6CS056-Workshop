@@ -10,7 +10,7 @@
         <form action="{{ route('courses.update', $course) }}" method="POST" class="form-body">
             @csrf
             @method('PUT')
-            @include('course._form')
+            @include('courses._form')
             <div class="form-actions">
                 <button type="submit" class="button button-primary">Save changes</button>
                 <a href="{{ route('courses.show', $course) }}" class="button">Cancel</a>
