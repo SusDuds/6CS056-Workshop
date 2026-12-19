@@ -289,3 +289,9 @@ h1 {
     color: var(--muted);
     font-size: 11.5px;
 }
+
+/* Workshop 5: search and student pagination controls. */
+.search-area { max-width: 460px; padding: 16px 20px; }
+.pagination-controls { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px; border-top: 1px solid var(--line); }
+#student-page { color: var(--muted); font-size: 12.5px; }
+#student-error { margin: 0; padding: 0 20px 16px; color: var(--danger); font-size: 12.5px; }
