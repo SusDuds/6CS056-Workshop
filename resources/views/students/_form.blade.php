@@ -1,4 +1,4 @@
-<div class="form-grid">
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     <x-form-input name="name" label="Full name" :value="$student->name" required autocomplete="name" />
     <x-form-input name="email" label="Email address" type="email" :value="$student->email" required autocomplete="email" />
     <x-form-input name="phone" label="Phone" :value="$student->phone" required autocomplete="tel" />

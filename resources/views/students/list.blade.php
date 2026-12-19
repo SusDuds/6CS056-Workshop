@@ -6,42 +6,67 @@
 @section('description', 'Manage student records.')
 
 @section('actions')
-    <a href="{{ route('students.create') }}" class="button button-primary">Add student</a>
+    <a href="{{ route('students.create') }}"
+       class="inline-flex items-center justify-center cursor-pointer rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+        Add student
+    </a>
 @endsection
 
 @section('content')
-    <section class="panel">
-        <div class="panel-header">
-            <h2 class="panel-title">All students</h2>
-            <span class="panel-meta" id="student-record-count">Loading students...</span>
+    <section class="border border-slate-200 bg-white">
+        <div class="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900">All students</h2>
+                <p class="mt-1 text-sm text-slate-500">Browse and manage student records.</p>
+            </div>
+            <span class="text-sm text-slate-500" id="student-record-count" aria-live="polite">Loading students...</span>
         </div>
-        <div class="search-area form-field">
-            <label for="student-search">Search Students</label>
-            <input type="search" id="student-search" name="search" placeholder="Search by name, email or phone..." autocomplete="off">
+
+        <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+            <label for="student-search" class="mb-2 block text-sm font-medium text-slate-700">Search students</label>
+            <input
+                type="search"
+                id="student-search"
+                name="search"
+                placeholder="Search by name, email or phone..."
+                autocomplete="off"
+                class="block w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            >
+            <p class="mt-2 text-xs text-slate-500">Results update automatically as you type.</p>
         </div>
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[650px] text-left text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th class="actions-cell">Actions</th>
+                        <th scope="col" class="px-5 py-3">Name</th>
+                        <th scope="col" class="px-4 py-3">Email</th>
+                        <th scope="col" class="px-4 py-3">Phone</th>
+                        <th scope="col" class="px-5 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody id="student-table-body">
-                    {{-- Students will be loaded using Fetch API. --}}
+                <tbody id="student-table-body" class="divide-y divide-slate-100">
+                    {{-- Students are loaded using the Fetch API. --}}
                 </tbody>
             </table>
         </div>
-        <div class="pagination-controls">
-            <button type="button" id="student-previous" class="button" disabled>Previous</button>
-            <span id="student-page">Page 1</span>
-            <button type="button" id="student-next" class="button" disabled>Next</button>
-        </div>
-        <p id="student-error" role="alert" hidden></p>
-    </section>
 
+        <div class="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p id="student-page" class="text-sm text-slate-600" aria-live="polite">Page 1</p>
+            <div class="flex items-center gap-2">
+                <button type="button" id="student-previous" disabled
+                        class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+                    Previous
+                </button>
+                <button type="button" id="student-next" disabled
+                        class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <p id="student-error" class="border-t border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700 sm:px-6" role="alert" hidden></p>
+    </section>
 
 <script>
 let currentStudentPage = 1;
@@ -72,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderStudents(data) {
         let studentTableRows = '';
         if (data.students.length === 0) {
-            studentTableRows = '<tr><td colspan="4"><div class="empty-state">No students found.</div></td></tr>';
+            studentTableRows = '<tr><td colspan="4" class="px-5 py-10 text-center text-sm text-slate-500">No students found.</td></tr>';
             tableBody.innerHTML = studentTableRows;
             recordCount.textContent = '0 records';
             return;
@@ -81,19 +106,24 @@ document.addEventListener('DOMContentLoaded', function () {
         data.students.forEach(function (student) {
             const id = encodeURIComponent(student.id);
             studentTableRows += `
-                <tr>
-                    <td><span class="cell-primary">${escapeHtml(student.name)}</span><span class="cell-secondary">ID #${escapeHtml(student.id)}</span></td>
-                    <td class="cell-muted">${escapeHtml(student.email)}</td>
-                    <td class="cell-muted">${escapeHtml(student.phone)}</td>
-                    <td class="actions-cell"><div class="row-actions">
-                        <a href="${showUrl.replace('__ID__', id)}" class="text-action">View</a>
-                        <a href="${editUrl.replace('__ID__', id)}" class="text-action">Edit</a>
-                        <form method="POST" action="${deleteUrl.replace('__ID__', id)}" onsubmit="return confirm('Delete this student?')">
-                            <input type="hidden" name="_token" value="${csrfToken}">
-                            <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" class="text-action">Delete</button>
-                        </form>
-                    </div></td>
+                <tr class="transition-colors hover:bg-slate-50">
+                    <td class="px-5 py-4">
+                        <span class="block font-medium text-slate-900">${escapeHtml(student.name)}</span>
+                        <span class="mt-1 block text-xs text-slate-500">ID #${escapeHtml(student.id)}</span>
+                    </td>
+                    <td class="px-4 py-4 text-slate-600">${escapeHtml(student.email)}</td>
+                    <td class="whitespace-nowrap px-4 py-4 text-slate-600">${escapeHtml(student.phone)}</td>
+                    <td class="px-5 py-4">
+                        <div class="flex items-center justify-end gap-3 whitespace-nowrap">
+                            <a href="${showUrl.replace('__ID__', id)}" class="font-medium text-blue-700 hover:text-blue-900">View</a>
+                            <a href="${editUrl.replace('__ID__', id)}" class="font-medium text-slate-600 hover:text-slate-900">Edit</a>
+                            <form method="POST" action="${deleteUrl.replace('__ID__', id)}" onsubmit="return confirm('Delete this student?')" class="inline-flex">
+                                <input type="hidden" name="_token" value="${csrfToken}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="cursor-pointer text-sm font-medium text-red-600 hover:text-red-800">Delete</button>
+                            </form>
+                        </div>
+                    </td>
                 </tr>`;
         });
         tableBody.innerHTML = studentTableRows;
