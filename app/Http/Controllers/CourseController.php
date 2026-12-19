@@ -17,14 +17,34 @@ class CourseController extends Controller
             ? Course::latest()->get()
             : $request->user()->courses()->latest()->get();
 
-        return view('course.list', [
+        return view('courses.list', [
+            'courses' => $courses,
+        ]);
+    }
+
+    public function search(Request $request)
+    {
+        $search = $request->query('search', '');
+
+        // Admin users can search every course. Normal users can only
+        // search courses that belong to their own account.
+        $courses = $request->user()->role === 'admin'
+            ? Course::query()
+            : $request->user()->courses();
+
+        $courses = $courses
+            ->where('name', 'like', '%' . $search . '%')
+            ->latest()
+            ->get();
+
+        return response()->json([
             'courses' => $courses,
         ]);
     }
 
     public function create(): View
     {
-        return view('course.create', [
+        return view('courses.create', [
             'course' => new Course(['is_active' => true]),
         ]);
     }
@@ -43,7 +63,7 @@ class CourseController extends Controller
     {
         Gate::authorize('manage-course', $course);
 
-        return view('course.detail', [
+        return view('courses.detail', [
             'course' => $course,
         ]);
     }
@@ -52,7 +72,7 @@ class CourseController extends Controller
     {
         Gate::authorize('manage-course', $course);
 
-        return view('course.edit', [
+        return view('courses.edit', [
             'course' => $course,
         ]);
     }

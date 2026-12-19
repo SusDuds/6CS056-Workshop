@@ -10,14 +10,46 @@ class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        // The page is returned first. Student records are loaded separately
+        // through the Fetch API using the data() method below.
+        return view('students.list');
+    }
+
+    public function data(Request $request)
+    {
+        $search = $request->query('search', '');
+        $perPage = 10;
+        $page = max(1, (int) $request->query('page', 1));
+
+        $query = Student::query();
+
+        if ($search !== '') {
+            $query->where(function ($studentQuery) use ($search) {
+                $studentQuery->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%')
+                    ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        $totalStudents = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+        $page = min($page, $lastPage);
+
+        $students = $query->latest()
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get(['id', 'name', 'email', 'phone']);
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage,
         ]);
     }
 
     public function create()
     {
-        return view('student.create', [
+        return view('students.create', [
             'student' => new Student(),
         ]);
     }
@@ -33,14 +65,14 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        return view('student.detail', [
+        return view('students.detail', [
             'student' => $student,
         ]);
     }
 
     public function edit(Student $student)
     {
-        return view('student.edit', [
+        return view('students.edit', [
             'student' => $student,
         ]);
     }

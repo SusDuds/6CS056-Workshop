@@ -20,6 +20,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Data/search routes must be registered before resource routes.
+    Route::get('/students/data', [StudentController::class, 'data'])->name('students.data');
+    Route::get('/courses/search', [CourseController::class, 'search'])->name('courses.search');
+
     // Students are shared institute records, so every authenticated user
     // can manage them.
     Route::resource('students', StudentController::class);
